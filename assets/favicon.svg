@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Background -->
+  <rect width="32" height="32" rx="6" fill="#080808"/>
+  <!-- Connecting lines -->
+  <line x1="16" y1="7"  x2="7"  y2="23" stroke="#f2f0eb" stroke-width="1.2" stroke-linecap="round" opacity="0.35"/>
+  <line x1="16" y1="7"  x2="25" y2="23" stroke="#f2f0eb" stroke-width="1.2" stroke-linecap="round" opacity="0.35"/>
+  <line x1="7"  y1="23" x2="25" y2="23" stroke="#f2f0eb" stroke-width="1.2" stroke-linecap="round" opacity="0.35"/>
+  <!-- Nodes -->
+  <circle cx="16" cy="7"  r="2.2" fill="#f2f0eb"/>
+  <circle cx="7"  cy="23" r="2.2" fill="#f2f0eb"/>
+  <circle cx="25" cy="23" r="2.2" fill="#f2f0eb"/>
+</svg>

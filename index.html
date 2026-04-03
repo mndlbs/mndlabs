@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mndlabs</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --black: #080808;
+      --white: #f2f0eb;
+      --gray: #888;
+      --light-gray: #1a1a1a;
+      --border: rgba(242, 240, 235, 0.12);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Mono', monospace;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0.6;
+    }
+
+    /* Custom cursor */
+    #cursor {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: var(--white);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s ease, height 0.2s ease;
+      mix-blend-mode: difference;
+    }
+
+    #cursor.hovered {
+      width: 40px;
+      height: 40px;
+    }
+
+    /* Nav */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 48px;
+      mix-blend-mode: difference;
+    }
+
+    .nav-logo {
+      font-family: 'Fraunces', serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+    }
+
+    .nav-links a:hover {
+      opacity: 1;
+    }
+
+    /* Neural canvas */
+    #neural-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0;
+      animation: fadeInCanvas 2s ease 0.4s forwards;
+    }
+
+    @keyframes fadeInCanvas {
+      to { opacity: 1; }
+    }
+
+    .hero-top, .hero-meta {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero */
+    #hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 48px 60px;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-top {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      left: 0;
+      right: 0;
+      padding: 0 48px;
+    }
+
+    .hero-word {
+      display: block;
+      font-family: 'Fraunces', serif;
+      font-size: clamp(96px, 17vw, 240px);
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      color: var(--white);
+      overflow: hidden;
+    }
+
+    .hero-word span {
+      display: block;
+      transform: translateY(110%);
+      animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .hero-word:nth-child(1) span { animation-delay: 0.1s; }
+    .hero-word:nth-child(2) span { animation-delay: 0.22s; }
+
+    .hero-word em {
+      font-style: italic;
+      font-weight: 300;
+      opacity: 0.35;
+    }
+
+    .hero-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .hero-tagline {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.7;
+      max-width: 240px;
+      opacity: 0;
+      animation: fadeInDim 1s ease 0.7s forwards;
+    }
+
+    .hero-scroll {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeInDim 1s ease 0.9s forwards;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--gray);
+    }
+
+    .hero-scroll::before {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 1px;
+      background: var(--gray);
+    }
+
+    @keyframes slideUp {
+      to { transform: translateY(0); }
+    }
+
+    @keyframes fadeInDim {
+      to { opacity: 0.4; }
+    }
+
+    /* Marquee */
+    .marquee-strip {
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      padding: 18px 0;
+      white-space: nowrap;
+    }
+
+    .marquee-inner {
+      display: inline-flex;
+      animation: marquee 28s linear infinite;
+    }
+
+    .marquee-inner span {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gray);
+      padding: 0 32px;
+    }
+
+    .marquee-inner .dot {
+      color: var(--white);
+      padding: 0;
+      opacity: 0.3;
+    }
+
+    @keyframes marquee {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Shared section styles */
+    section {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 80px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .section-label::before {
+      content: attr(data-index);
+      font-size: 10px;
+      opacity: 0.4;
+    }
+
+    /* About */
+    #about {
+      padding: 100px 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 80px;
+    }
+
+    .about-left {
+      grid-column: 1 / 2;
+    }
+
+    .about-statement {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(32px, 4vw, 58px);
+      font-weight: 500;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 48px;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .about-statement.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .about-statement em {
+      font-style: italic;
+      font-weight: 300;
+      color: var(--gray);
+    }
+
+    .about-right {
+      grid-column: 2 / 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 8px;
+    }
+
+    .about-body {
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--gray);
+      margin-bottom: 40px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+    }
+
+    .about-body.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 48px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+    }
+
+    .stat-row.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-number {
+      font-family: 'Fraunces', serif;
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
+    /* Collaborators */
+    #collaborators {
+      padding: 64px 48px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 48px;
+    }
+
+    .collab-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray);
+      white-space: nowrap;
+    }
+
+    .collab-list {
+      display: flex;
+      align-items: center;
+      gap: 56px;
+    }
+
+    .collab-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-decoration: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .collab-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .collab-card:hover .collab-name {
+      color: var(--gray);
+    }
+
+    .collab-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      border-radius: 6px;
+      filter: grayscale(1) brightness(1.8);
+    }
+
+    .collab-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .collab-name {
+      font-family: 'Fraunces', serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      transition: color 0.2s ease;
+    }
+
+    .collab-desc {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
+    /* Work / Services */
+    #work {
+      padding: 100px 48px;
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-top: 60px;
+    }
+
+    .work-item {
+      background: var(--black);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 340px;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease, background 0.3s ease;
+    }
+
+    .work-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .work-item:nth-child(2) { transition-delay: 0.1s; }
+    .work-item:nth-child(3) { transition-delay: 0.2s; }
+
+    .work-item:hover {
+      background: var(--light-gray);
+    }
+
+    .work-item-num {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--gray);
+      margin-bottom: 32px;
+    }
+
+    .work-item-title {
+      font-family: 'Fraunces', serif;
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .work-item-desc {
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--gray);
+      flex: 1;
+    }
+
+    .work-item-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 32px;
+    }
+
+    .tag {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      color: var(--gray);
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .work-item:hover .tag {
+      border-color: rgba(242, 240, 235, 0.3);
+      color: var(--white);
+    }
+
+    /* Section image divider */
+    .section-image-divider {
+      width: 100%;
+      height: 480px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .section-image-divider img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.55;
+      display: block;
+    }
+
+    /* Philosophy */
+    #philosophy {
+      padding: 100px 48px;
+    }
+
+    .philosophy-list {
+      list-style: none;
+      margin-top: 60px;
+    }
+
+    .philosophy-item {
+      display: grid;
+      grid-template-columns: 32px 280px 1fr;
+      gap: 0 48px;
+      align-items: flex-start;
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .philosophy-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .philosophy-item:nth-child(2) { transition-delay: 0.08s; }
+    .philosophy-item:nth-child(3) { transition-delay: 0.16s; }
+    .philosophy-item:nth-child(4) { transition-delay: 0.24s; }
+
+    .philosophy-index {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--gray);
+      min-width: 32px;
+      padding-top: 6px;
+    }
+
+    .philosophy-title {
+      font-family: 'Fraunces', serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .philosophy-body {
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--gray);
+      padding-top: 4px;
+    }
+
+    /* Contact */
+    #contact {
+      padding: 60px 48px 60px;
+    }
+
+    .contact-heading {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(64px, 10vw, 140px);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      margin-bottom: 32px;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .contact-heading.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .contact-heading em {
+      font-style: italic;
+      font-weight: 300;
+    }
+
+    .contact-right {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+    }
+
+    .contact-right.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .contact-body {
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--gray);
+      margin-bottom: 40px;
+      max-width: 360px;
+    }
+
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'Fraunces', serif;
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--white);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .contact-link:hover {
+      border-color: var(--white);
+    }
+
+    .contact-link::after {
+      content: '\2192';
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      transition: transform 0.2s;
+    }
+
+    .contact-link:hover::after {
+      transform: translateX(4px);
+    }
+
+    /* Footer */
+    footer {
+      padding: 32px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-left {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--gray);
+    }
+
+    .footer-right {
+      display: flex;
+      gap: 32px;
+    }
+
+    .footer-right a {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-right a:hover {
+      color: var(--white);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      nav { padding: 24px; }
+
+      #hero { padding: 0 24px 48px; }
+      .hero-top { padding: 0 24px; }
+      .hero-word { font-size: clamp(72px, 18vw, 140px); }
+
+      #about {
+        grid-template-columns: 1fr;
+        padding: 80px 24px;
+      }
+      .about-right { grid-column: 1; }
+
+      #work { padding: 80px 24px; }
+      .work-grid { grid-template-columns: 1fr; }
+
+      #philosophy { padding: 80px 24px; }
+      .philosophy-item { grid-template-columns: 1fr; gap: 16px 0; }
+      .philosophy-title { min-width: unset; font-size: 24px; }
+
+      #contact {
+        padding: 80px 24px 100px;
+      }
+
+      .contact-right {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 32px;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 20px;
+        padding: 24px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+
+  <nav>
+    <a href="#" class="nav-logo">mndlabs</a>
+    <ul class="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section id="hero">
+    <canvas id="neural-canvas"></canvas>
+    <div class="hero-top">
+      <div class="hero-word"><span>mnd</span></div>
+      <div class="hero-word"><span>labs</span></div>
+    </div>
+    <div class="hero-meta">
+      <p class="hero-tagline">Applied AI research.<br>Production engineering.<br>For problems that matter.</p>
+      <p class="hero-scroll">Scroll to explore</p>
+    </div>
+  </section>
+
+  <div class="marquee-strip">
+    <div class="marquee-inner">
+      <span>AI Research</span><span class="dot">&middot;</span>
+      <span>Machine Learning</span><span class="dot">&middot;</span>
+      <span>Software Engineering</span><span class="dot">&middot;</span>
+      <span>Systems Architecture</span><span class="dot">&middot;</span>
+      <span>Large Language Models</span><span class="dot">&middot;</span>
+      <span>Applied ML</span><span class="dot">&middot;</span>
+      <span>AI Research</span><span class="dot">&middot;</span>
+      <span>Machine Learning</span><span class="dot">&middot;</span>
+      <span>Software Engineering</span><span class="dot">&middot;</span>
+      <span>Systems Architecture</span><span class="dot">&middot;</span>
+      <span>Large Language Models</span><span class="dot">&middot;</span>
+      <span>Applied ML</span><span class="dot">&middot;</span>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="about-left">
+      <div class="section-label" data-index="01">About</div>
+      <p class="about-statement">
+        Rigorous research. Principled engineering. Delivered <em>end-to-end</em>.
+      </p>
+    </div>
+    <div class="about-right">
+      <p class="about-body">
+        mndlabs is an AI research and software engineering lab led by a PhD student and researcher in artificial intelligence. We work at the intersection of rigorous academic research and production-grade engineering, developing machine learning systems, designing robust software architectures, and building technology that holds up under real-world conditions.<br><br>
+        No handoffs between a research layer and an engineering layer. One discipline, applied end-to-end.
+      </p>
+      <div class="stat-row">
+        <div class="stat">
+          <span class="stat-number">PhD</span>
+          <span class="stat-label">AI Research</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">&infin;</span>
+          <span class="stat-label">Curiosity</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="section-label" data-index="02">What we do</div>
+    <div class="work-grid">
+      <div class="work-item">
+        <div>
+          <div class="work-item-num">01</div>
+          <h3 class="work-item-title">AI Research<br>&amp; Development</h3>
+          <p class="work-item-desc">
+            From theoretical foundations to working systems. We develop, evaluate, and deploy machine learning models, with deep expertise in large language models, neural architectures, and applied research grounded in rigorous methodology.
+          </p>
+        </div>
+        <div class="work-item-tags">
+          <span class="tag">LLMs</span>
+          <span class="tag">ML Systems</span>
+          <span class="tag">Evaluation</span>
+          <span class="tag">Research</span>
+        </div>
+      </div>
+      <div class="work-item">
+        <div>
+          <div class="work-item-num">02</div>
+          <h3 class="work-item-title">Software<br>Engineering</h3>
+          <p class="work-item-desc">
+            Production-grade software designed with the same discipline as research: clean architecture, sound engineering decisions, and systems built to perform under real conditions. From backend services and APIs to full-stack applications.
+          </p>
+        </div>
+        <div class="work-item-tags">
+          <span class="tag">Backend</span>
+          <span class="tag">Architecture</span>
+          <span class="tag">APIs</span>
+          <span class="tag">Full-stack</span>
+        </div>
+      </div>
+      <div class="work-item">
+        <div>
+          <div class="work-item-num">03</div>
+          <h3 class="work-item-title">ML<br>Infrastructure</h3>
+          <p class="work-item-desc">
+            Building the infrastructure that makes AI deployable: training pipelines, inference optimization, data engineering, and scalable systems architecture. Closing the gap between research results and production reality.
+          </p>
+        </div>
+        <div class="work-item-tags">
+          <span class="tag">MLOps</span>
+          <span class="tag">Pipelines</span>
+          <span class="tag">Deployment</span>
+          <span class="tag">Data Eng.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-image-divider">
+    <img src="assets/Symetric black and white strucute.jpg" alt="Neural network structure" />
+  </div>
+
+  <section id="philosophy">
+    <div class="section-label" data-index="03">How we think</div>
+    <ul class="philosophy-list">
+      <li class="philosophy-item">
+        <span class="philosophy-index">&mdash;</span>
+        <h4 class="philosophy-title">Problems before<br>solutions</h4>
+        <p class="philosophy-body">Most engineering waste comes from solving the wrong problem with confidence. We define what's actually being asked before committing to an approach, not because we move cautiously, but because a misframed problem guarantees wasted effort. The sharpest path to an answer starts with the right question.</p>
+      </li>
+      <li class="philosophy-item">
+        <span class="philosophy-index">&mdash;</span>
+        <h4 class="philosophy-title">Research and<br>engineering, unified</h4>
+        <p class="philosophy-body">We don't hand work off between a research layer and an engineering layer. The same rigour that informs a theoretical framing informs the implementation. One discipline, applied end-to-end. No translation layer, no lost context.</p>
+      </li>
+      <li class="philosophy-item">
+        <span class="philosophy-index">&mdash;</span>
+        <h4 class="philosophy-title">Accountability<br>is structural</h4>
+        <p class="philosophy-body">Small teams aren't a constraint. They're how accountability actually works. When the people responsible for outcomes are the people doing the work, quality isn't enforced through process. It's the only natural result.</p>
+      </li>
+      <li class="philosophy-item">
+        <span class="philosophy-index">&mdash;</span>
+        <h4 class="philosophy-title">Simplicity<br>is earned</h4>
+        <p class="philosophy-body">The simplest solution to a hard problem is rarely the first one you reach for. It emerges after understanding the problem deeply enough to know what can be removed. We treat simplicity as a design goal, not a starting assumption, and complexity as a signal that something isn't yet fully understood.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="collaborators">
+    <div class="section-label" data-index="04">Collaborators</div>
+    <div class="collab-list">
+      <a href="https://www.deepnetts.com/" target="_blank" rel="noopener" class="collab-card">
+        <img src="assets/deepnetts-logo.svg" alt="DeepNetts" class="collab-logo" />
+        <div class="collab-info">
+          <span class="collab-name">DeepNetts</span>
+          <span class="collab-desc">Deep Learning Java Library &amp; Tools</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="section-label" data-index="05">Get in touch</div>
+    <h2 class="contact-heading">Let's work<br><em>together.</em></h2>
+    <div class="contact-right">
+      <p class="contact-body">
+        We selectively take on a small number of engagements each year: AI research collaborations, engineering contracts, and advisory work. If you're building something exciting and challenging, we'd like to hear about it.
+      </p>
+      <a href="mailto:contact@mndlabs.io" class="contact-link">contact@mndlabs.io</a>
+    </div>
+  </section>
+
+  <footer>
+    <span class="footer-left">&copy; 2026 mndlabs. All rights reserved</span>
+    <div class="footer-right">
+      <a href="https://lazarzivanovicc.github.io/index.html" target="_blank" rel="noopener">Portfolio</a>
+      <a href="https://lazarzivanovicc.github.io/blog.html" target="_blank" rel="noopener">Writing</a>
+      <a href="https://medium.com/@lazar.zivanovic11" target="_blank" rel="noopener">Medium</a>
+    </div>
+  </footer>
+
+  <script>
+    // Neural network animation — stable 3D
+    (function () {
+      const canvas = document.getElementById('neural-canvas');
+      const ctx    = canvas.getContext('2d');
+
+      const NODE_COUNT     = 72;
+      const FOV            = 500;
+      const MAX_DIST       = 210;
+      const PULSE_INTERVAL = 15000;
+
+      let W, H, nodes;
+      let angleX = 0, angleY = 0;
+      let targetX = 0, targetY = 0;
+
+      function resize() {
+        W = canvas.width  = canvas.offsetWidth;
+        H = canvas.height = canvas.offsetHeight;
+      }
+
+      function rand(a, b) { return a + Math.random() * (b - a); }
+
+      function makeNode() {
+        const spread = Math.min(W, H) * 0.46;
+        return {
+          x:  rand(-spread,        spread),
+          y:  rand(-spread,        spread),
+          z:  rand(-spread * 0.55, spread * 0.55),
+          vx: rand(-0.18, 0.18),
+          vy: rand(-0.18, 0.18),
+          vz: rand(-0.12, 0.12),
+          baseR: rand(0.8, 2.1),
+          pulse: 0,
+        };
+      }
+
+      function init() {
+        resize();
+        nodes = Array.from({ length: NODE_COUNT }, makeNode);
+      }
+
+      function project(n) {
+        const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+        const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+        const x1 =  n.x * cosY + n.z * sinY;
+        const z1 = -n.x * sinY + n.z * cosY;
+        const y2 =  n.y * cosX - z1 * sinX;
+        const z2 =  n.y * sinX + z1 * cosX;
+        // clamp scale so no node ever vanishes or explodes
+        const scale = Math.max(0.25, Math.min(FOV / (FOV + z2), 2.2));
+        return { sx: W * 0.5 + x1 * scale,
+                 sy: H * 0.5 + y2 * scale,
+                 scale, z: z2 };
+      }
+
+      // Auto pulse
+      setInterval(() => {
+        nodes[Math.floor(Math.random() * nodes.length)].pulse = 1;
+      }, PULSE_INTERVAL);
+
+      // Click — fire from nearest projected node
+      document.getElementById('hero').addEventListener('click', e => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        let closest = null, minD = Infinity;
+        for (const n of nodes) {
+          const p = project(n);
+          const d = Math.hypot(p.sx - mx, p.sy - my);
+          if (d < minD) { minD = d; closest = n; }
+        }
+        if (closest) closest.pulse = 1;
+      });
+
+      // Mouse moves target rotation — limited to ±22° so nodes stay visible
+      window.addEventListener('mousemove', e => {
+        targetY = (e.clientX / window.innerWidth  - 0.5) * 0.76;
+        targetX = (e.clientY / window.innerHeight - 0.5) * 0.44;
+      });
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Ease toward mouse-driven target
+        angleX += (targetX - angleX) * 0.025;
+        angleY += (targetY - angleY) * 0.025;
+
+        const proj  = nodes.map(n => project(n));
+        const order = nodes.map((_, i) => i).sort((a, b) => proj[a].z - proj[b].z);
+
+        // Propagate pulses
+        for (let i = 0; i < nodes.length; i++) {
+          if (nodes[i].pulse <= 0) continue;
+          for (let j = i + 1; j < nodes.length; j++) {
+            const d = Math.hypot(nodes[j].x - nodes[i].x,
+                                 nodes[j].y - nodes[i].y,
+                                 nodes[j].z - nodes[i].z);
+            if (d < MAX_DIST && nodes[i].pulse > 0.45 && nodes[j].pulse < nodes[i].pulse - 0.15)
+              nodes[j].pulse = Math.max(nodes[j].pulse, nodes[i].pulse - 0.16);
+          }
+        }
+
+        // Edges
+        for (let ii = 0; ii < order.length; ii++) {
+          const i = order[ii], a = nodes[i], pa = proj[i];
+          for (let jj = ii + 1; jj < order.length; jj++) {
+            const j = order[jj], b = nodes[j], pb = proj[j];
+            const d3 = Math.hypot(b.x-a.x, b.y-a.y, b.z-a.z);
+            if (d3 > MAX_DIST) continue;
+            const avg       = (pa.scale + pb.scale) * 0.5;
+            const proximity = 1 - d3 / MAX_DIST;
+            const pulse     = Math.max(a.pulse, b.pulse);
+            const glow = pulse * proximity * avg * 1.1;
+            if (glow <= 0.01) continue;
+            ctx.beginPath();
+            ctx.moveTo(pa.sx, pa.sy);
+            ctx.lineTo(pb.sx, pb.sy);
+            ctx.strokeStyle = `rgba(242,240,235,${Math.min(glow, 0.95)})`;
+            ctx.lineWidth   = 1.6 * avg;
+            ctx.stroke();
+          }
+        }
+
+        // Nodes
+        for (const i of order) {
+          const n = nodes[i], p = proj[i];
+          const r    = n.baseR * p.scale * 2.1;
+          const base = 0.28 + p.scale * 0.52;
+          const glow = n.pulse;
+
+          if (glow > 0.04) {
+            const gr = r * 5 * glow;
+            const g  = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, gr);
+            g.addColorStop(0, `rgba(242,240,235,${glow * 0.38 * p.scale})`);
+            g.addColorStop(1, 'rgba(242,240,235,0)');
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, gr, 0, Math.PI * 2);
+            ctx.fillStyle = g;
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, Math.max(0.5, r + glow * 1.5 * p.scale), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(242,240,235,${Math.min(base + glow * 0.65, 1)})`;
+          ctx.fill();
+
+          n.pulse = Math.max(0, n.pulse - 0.007);
+          n.x += n.vx; n.y += n.vy; n.z += n.vz;
+
+          // Hard-clamp on bounce so nodes never escape
+          const sp = Math.min(W, H) * 0.46;
+          if (Math.abs(n.x) > sp)       { n.vx *= -1; n.x = Math.sign(n.x) * sp; }
+          if (Math.abs(n.y) > sp)       { n.vy *= -1; n.y = Math.sign(n.y) * sp; }
+          if (Math.abs(n.z) > sp * 0.55){ n.vz *= -1; n.z = Math.sign(n.z) * sp * 0.55; }
+        }
+      }
+
+      window.addEventListener('resize', resize);
+      init();
+      (function loop() { draw(); requestAnimationFrame(loop); })();
+    })();
+
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+    });
+
+    document.querySelectorAll('a, .work-item').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll(
+      '.about-statement, .about-body, .stat-row, .collab-card, ' +
+      '.work-item, .philosophy-item, ' +
+      '.contact-heading, .contact-right'
+    ).forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
