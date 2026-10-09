@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>mndlabs</title>
+  <link rel="alternate" hreflang="sr" href="index-sr.html">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,11 +102,45 @@
       color: var(--white);
       text-decoration: none;
       opacity: 0.5;
+      white-space: nowrap;
       transition: opacity 0.2s;
     }
 
     .nav-links a:hover {
       opacity: 1;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .nav-lang {
+      display: flex;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .nav-lang a,
+    .nav-lang span {
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-lang a {
+      opacity: 0.5;
+      transition: opacity 0.2s;
+    }
+
+    .nav-lang a:hover {
+      opacity: 1;
+    }
+
+    .nav-lang .sep {
+      opacity: 0.3;
     }
 
     /* Neural canvas */
@@ -278,10 +313,16 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0 80px;
+      align-items: center;
     }
 
+    /* Label spans both columns so the statement and body share a row */
     .about-left {
-      grid-column: 1 / 2;
+      display: contents;
+    }
+
+    #about .section-label {
+      grid-column: 1 / -1;
     }
 
     .about-statement {
@@ -309,17 +350,13 @@
 
     .about-right {
       grid-column: 2 / 3;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding-bottom: 8px;
     }
 
     .about-body {
       font-size: 13px;
       line-height: 1.9;
       color: var(--gray);
-      margin-bottom: 40px;
+      margin-bottom: 48px;
       opacity: 0;
       transform: translateY(20px);
       transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
@@ -328,40 +365,6 @@
     .about-body.visible {
       opacity: 1;
       transform: translateY(0);
-    }
-
-    .stat-row {
-      display: flex;
-      gap: 48px;
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
-    }
-
-    .stat-row.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .stat {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .stat-number {
-      font-family: 'Fraunces', serif;
-      font-size: 42px;
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1;
-    }
-
-    .stat-label {
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--gray);
     }
 
     /* Collaborators */
@@ -710,6 +713,8 @@
     /* Responsive */
     @media (max-width: 900px) {
       nav { padding: 24px; }
+      .nav-links { gap: 24px; }
+      .nav-right { gap: 24px; }
 
       #hero { padding: 0 24px 48px; }
       .hero-top { padding: 0 24px; }
@@ -720,6 +725,7 @@
         padding: 80px 24px;
       }
       .about-right { grid-column: 1; }
+      .about-body { margin-bottom: 0; }
 
       #work { padding: 80px 24px; }
       .work-grid { grid-template-columns: 1fr; }
@@ -745,6 +751,11 @@
         text-align: center;
       }
     }
+
+    @media (max-width: 520px) {
+      .nav-links li:nth-child(1),
+      .nav-links li:nth-child(2) { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -753,11 +764,17 @@
 
   <nav>
     <a href="#" class="nav-logo">mndlabs</a>
-    <ul class="nav-links">
-      <li><a href="#work">Work</a></li>
-      <li><a href="#about">About</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#work">Work</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="paperclub.html">Paper Club</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="nav-lang">
+        <span aria-current="page">EN</span><span class="sep">/</span><a href="index-sr.html" hreflang="sr" lang="sr">SR</a>
+      </div>
+    </div>
   </nav>
 
   <section id="hero">
@@ -801,16 +818,6 @@
         mndlabs is an AI research and software engineering lab led by a PhD student and researcher in artificial intelligence. We work at the intersection of rigorous academic research and production-grade engineering, developing machine learning systems, designing robust software architectures, and building technology that holds up under real-world conditions.<br><br>
         No handoffs between a research layer and an engineering layer. One discipline, applied end-to-end.
       </p>
-      <div class="stat-row">
-        <div class="stat">
-          <span class="stat-number">PhD</span>
-          <span class="stat-label">AI Research</span>
-        </div>
-        <div class="stat">
-          <span class="stat-number">&infin;</span>
-          <span class="stat-label">Curiosity</span>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -1112,7 +1119,7 @@
     }, { threshold: 0.15 });
 
     document.querySelectorAll(
-      '.about-statement, .about-body, .stat-row, .collab-card, ' +
+      '.about-statement, .about-body, .collab-card, ' +
       '.work-item, .philosophy-item, ' +
       '.contact-heading, .contact-right'
     ).forEach(el => observer.observe(el));

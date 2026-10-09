@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>paper club · mndlabs</title>
+  <link rel="alternate" hreflang="sr" href="paperclub-sr.html">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --black: #080808;
+      --white: #f2f0eb;
+      --gray: #888;
+      --light-gray: #1a1a1a;
+      --border: rgba(242, 240, 235, 0.12);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Mono', monospace;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0.6;
+    }
+
+    /* Custom cursor */
+    #cursor {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: var(--white);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s ease, height 0.2s ease;
+      mix-blend-mode: difference;
+    }
+
+    #cursor.hovered {
+      width: 40px;
+      height: 40px;
+    }
+
+    /* Nav */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 48px;
+      mix-blend-mode: difference;
+    }
+
+    .nav-logo {
+      font-family: 'Fraunces', serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      opacity: 0.5;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+
+    .nav-links a:hover {
+      opacity: 1;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .nav-lang {
+      display: flex;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .nav-lang a,
+    .nav-lang span {
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-lang a {
+      opacity: 0.5;
+      transition: opacity 0.2s;
+    }
+
+    .nav-lang a:hover {
+      opacity: 1;
+    }
+
+    .nav-lang .sep {
+      opacity: 0.3;
+    }
+
+    /* Shared section styles */
+    section {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 80px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .section-label::before {
+      content: attr(data-index);
+      font-size: 10px;
+      opacity: 0.4;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero */
+    #pc-hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 80px;
+      align-items: center;
+      padding: 140px 48px 80px;
+    }
+
+    .pc-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(80px, 11vw, 168px);
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      margin-bottom: 48px;
+    }
+
+    .pc-title span {
+      display: block;
+      overflow: hidden;
+    }
+
+    .pc-title span > span {
+      transform: translateY(110%);
+      animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .pc-title > span:nth-child(1) > span { animation-delay: 0.1s; }
+    .pc-title > span:nth-child(2) > span { animation-delay: 0.22s; }
+
+    .pc-intro {
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--gray);
+      max-width: 420px;
+      opacity: 0;
+      animation: fadeIn 1s ease 0.6s forwards;
+    }
+
+    .pc-poster {
+      position: relative;
+      justify-self: center;
+      width: 100%;
+      max-width: 520px;
+      opacity: 0;
+      transform: translateY(30px) rotate(1.5deg);
+      animation: posterIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+    }
+
+    .pc-poster img {
+      display: block;
+      width: 100%;
+      height: auto;
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .pc-poster:hover img {
+      transform: rotate(-1.5deg) scale(1.02);
+    }
+
+    @keyframes slideUp {
+      to { transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    @keyframes posterIn {
+      to { opacity: 1; transform: translateY(0) rotate(1.5deg); }
+    }
+
+    /* Next session */
+    #pc-next {
+      padding: 100px 48px;
+    }
+
+    .next-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 80px;
+      align-items: center;
+    }
+
+    .next-date {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(26px, 5vw, 72px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      text-align: center;
+      margin-bottom: 72px;
+    }
+
+    .next-details {
+      list-style: none;
+      border-top: 1px solid var(--border);
+      transition-delay: 0.1s;
+    }
+
+    .next-details li {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 0 24px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .next-key {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gray);
+      padding-top: 3px;
+    }
+
+    .next-details a {
+      color: var(--white);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      transition: border-color 0.2s;
+    }
+
+    .next-details a:hover {
+      border-color: var(--white);
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      transition-delay: 0.2s;
+    }
+
+    .countdown-cell {
+      background: var(--black);
+      padding: 32px 24px;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .countdown-num {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(40px, 5vw, 72px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
+    .countdown-status {
+      grid-column: 1 / -1;
+      background: var(--black);
+      padding: 40px 24px;
+      font-family: 'Fraunces', serif;
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+    }
+
+    .countdown-status em {
+      font-style: italic;
+      font-weight: 300;
+      color: var(--gray);
+    }
+
+    .agenda {
+      margin-top: 100px;
+    }
+
+    .agenda-head {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 32px;
+    }
+
+    .agenda-list {
+      list-style: none;
+    }
+
+    .agenda-item {
+      display: grid;
+      grid-template-columns: 80px 1fr 1fr;
+      gap: 0 48px;
+      align-items: baseline;
+      padding: 32px 0;
+      border-top: 1px solid var(--border);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .agenda-item:last-child {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .agenda-num {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--gray);
+    }
+
+    .agenda-title {
+      font-family: 'Fraunces', serif;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .agenda-speaker {
+      margin-top: 16px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--gray);
+    }
+
+    .agenda-speaker strong {
+      display: block;
+      font-weight: 400;
+      color: var(--white);
+    }
+
+    .agenda-speaker a {
+      color: var(--white);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      transition: border-color 0.2s;
+    }
+
+    .agenda-speaker a:hover {
+      border-color: var(--white);
+    }
+
+    .agenda-org {
+      color: var(--gray);
+    }
+
+    .agenda-papers {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--gray);
+    }
+
+    .agenda-papers a {
+      color: var(--white);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      transition: border-color 0.2s;
+    }
+
+    .agenda-papers a:hover {
+      border-color: var(--white);
+    }
+
+    .agenda-papers span {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* About */
+    #pc-about {
+      padding: 100px 48px;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 80px;
+      align-items: center;
+      margin-bottom: 80px;
+    }
+
+    .pc-statement {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 500;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+
+    .pc-body {
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--gray);
+      transition-delay: 0.2s;
+    }
+
+    /* Format */
+    #pc-format {
+      padding: 100px 48px;
+    }
+
+    .format-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .format-item {
+      background: var(--black);
+      padding: 48px 40px;
+      min-height: 280px;
+      transition: opacity 0.7s ease, transform 0.7s ease, background 0.3s ease;
+    }
+
+    .format-item:nth-child(2) { transition-delay: 0.1s; }
+    .format-item:nth-child(3) { transition-delay: 0.2s; }
+
+    .format-item:hover {
+      background: var(--light-gray);
+    }
+
+    .format-num {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--gray);
+      margin-bottom: 32px;
+    }
+
+    .format-title {
+      font-family: 'Fraunces', serif;
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .format-desc {
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--gray);
+    }
+
+    .templates {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px 48px;
+      flex-wrap: wrap;
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      transition-delay: 0.3s;
+    }
+
+    .templates-text {
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--gray);
+      max-width: 520px;
+    }
+
+    .templates-text a {
+      color: var(--white);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      transition: border-color 0.2s;
+    }
+
+    .templates-text a:hover {
+      border-color: var(--white);
+    }
+
+    .templates-links {
+      display: flex;
+      gap: 40px;
+    }
+
+    .templates-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Fraunces', serif;
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--white);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      transition: border-color 0.2s;
+    }
+
+    .templates-links a:hover {
+      border-color: var(--white);
+    }
+
+    .templates-links a::after {
+      content: '\2193';
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+    }
+
+    /* Join */
+    #pc-join {
+      padding: 60px 48px;
+    }
+
+    .join-heading {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(64px, 10vw, 140px);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      margin-bottom: 32px;
+    }
+
+    .join-heading em {
+      font-style: italic;
+      font-weight: 300;
+    }
+
+    .join-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+      transition-delay: 0.2s;
+    }
+
+    .join-body {
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--gray);
+      margin-bottom: 40px;
+      max-width: 360px;
+    }
+
+    .join-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'Fraunces', serif;
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--white);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .join-link:hover {
+      border-color: var(--white);
+    }
+
+    .join-link::after {
+      content: '\2192';
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      transition: transform 0.2s;
+    }
+
+    .join-link:hover::after {
+      transform: translateX(4px);
+    }
+
+    /* Footer */
+    footer {
+      padding: 32px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-left {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--gray);
+    }
+
+    .footer-right {
+      display: flex;
+      gap: 32px;
+    }
+
+    .footer-right a {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-right a:hover {
+      color: var(--white);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      nav { padding: 24px; }
+      .nav-links { gap: 24px; }
+      .nav-right { gap: 24px; }
+      .nav-links li:nth-child(2) { display: none; }
+
+      #pc-hero {
+        grid-template-columns: 1fr;
+        gap: 64px 0;
+        padding: 120px 24px 80px;
+      }
+
+      #pc-about { padding: 80px 24px; }
+      .about-grid { grid-template-columns: 1fr; gap: 32px 0; margin-bottom: 56px; }
+
+      #pc-next { padding: 80px 24px; }
+      .next-grid { grid-template-columns: 1fr; gap: 48px 0; }
+      .next-date { margin-bottom: 48px; }
+      .next-details li { grid-template-columns: 1fr; gap: 6px 0; }
+      .countdown-cell { padding: 24px 20px; }
+
+      .agenda { margin-top: 72px; }
+      .agenda-item { grid-template-columns: 1fr; gap: 12px 0; }
+      .agenda-title { font-size: 22px; }
+
+      #pc-format { padding: 80px 24px; }
+      .format-grid { grid-template-columns: 1fr; }
+      .format-item { min-height: unset; }
+      .templates-links { flex-direction: column; gap: 20px; }
+
+
+      #pc-join { padding: 80px 24px 100px; }
+
+      .join-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 32px;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 20px;
+        padding: 24px;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .nav-links li:nth-child(1) { display: none; }
+    }
+
+    @media (hover: none) {
+      body { cursor: auto; }
+      #cursor { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+
+  <nav>
+    <a href="index.html" class="nav-logo">mndlabs</a>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#pc-next">Next session</a></li>
+        <li><a href="#pc-format">Format</a></li>
+        <li><a href="#pc-join">Join</a></li>
+      </ul>
+      <div class="nav-lang">
+        <span aria-current="page">EN</span><span class="sep">/</span><a href="paperclub-sr.html" hreflang="sr" lang="sr">SR</a>
+      </div>
+    </div>
+  </nav>
+
+  <section id="pc-hero">
+    <div>
+      <h1 class="pc-title">
+        <span><span>paper</span></span>
+        <span><span>club</span></span>
+      </h1>
+      <p class="pc-intro">
+        A reading group by mndlabs. We pick papers, study and analyse them carefully, and discuss them together, from the work that laid the foundations of the chosen field to the latest research and how it is applied in practice.
+      </p>
+    </div>
+    <div class="pc-poster">
+      <img src="assets/paperclub-web.jpg" alt="paper club poster: collage of research papers by Turing, Shannon, LeCun, Bengio and Hinton, with the words paper club cut out of photographs" />
+    </div>
+  </section>
+
+  <section id="pc-about">
+    <div class="section-label" data-index="01">About</div>
+    <div class="about-grid">
+      <p class="pc-statement reveal">Serbia is full of talented people capable of making real contributions and advances in AI.</p>
+      <p class="pc-body reveal">Paper Club aims to bring them together in person: researchers, engineers, and founders alike, to openly discuss the foundations of the field, new research, and where it is all heading. By meeting face to face, we want to strengthen the connections between people and open doors to new research and entrepreneurial ventures.</p>
+    </div>
+    <div class="format-grid">
+      <div class="format-item reveal">
+        <div class="format-num">01</div>
+        <h3 class="format-title">Focus</h3>
+        <p class="format-desc">The club is primarily centered on artificial intelligence and machine learning, with plans to expand into other fields such as bioinformatics, psychology, and economics.</p>
+      </div>
+      <div class="format-item reveal">
+        <div class="format-num">02</div>
+        <h3 class="format-title">Interdisciplinary</h3>
+        <p class="format-desc">Because artificial intelligence sits at the intersection of many disciplines, we encourage students and companies from different fields to take part and offer their own perspective on problems and solutions.</p>
+      </div>
+      <div class="format-item reveal">
+        <div class="format-num">03</div>
+        <h3 class="format-title">Free and open</h3>
+        <p class="format-desc">It is free and open to anyone willing to take part in the debates and present occasionally.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pc-next">
+    <div class="section-label" data-index="02">Next session</div>
+    <h2 class="next-date reveal">Wed, 14 October at 18:00</h2>
+    <div class="next-grid">
+      <div>
+        <ul class="next-details reveal">
+          <li>
+            <span class="next-key">Where</span>
+            <span>Naučno-tehnološki park Beograd<br>
+              <a href="https://www.google.com/maps/search/?api=1&amp;query=Nau%C4%8Dno-tehnolo%C5%A1ki+park+Beograd%2C+Veljka+Dugo%C5%A1evi%C4%87a+54%2C+11060+Beograd" target="_blank" rel="noopener">Veljka Dugoševića 54, 11060 Beograd (Zvezdara)</a>
+            </span>
+          </li>
+          <li>
+            <span class="next-key">When</span>
+            <span>Wednesday, 14 October 2026, 18:00 CEST</span>
+          </li>
+        </ul>
+      </div>
+      <div class="countdown reveal" id="countdown" data-start="2026-10-14T18:00:00+02:00">
+        <div class="countdown-cell"><span class="countdown-num" data-unit="days">00</span><span class="countdown-label">Days</span></div>
+        <div class="countdown-cell"><span class="countdown-num" data-unit="hours">00</span><span class="countdown-label">Hours</span></div>
+        <div class="countdown-cell"><span class="countdown-num" data-unit="minutes">00</span><span class="countdown-label">Minutes</span></div>
+        <div class="countdown-cell"><span class="countdown-num" data-unit="seconds">00</span><span class="countdown-label">Seconds</span></div>
+      </div>
+    </div>
+    <div class="agenda">
+      <div class="agenda-head">Program</div>
+      <ol class="agenda-list">
+        <li class="agenda-item reveal">
+          <span class="agenda-num">01</span>
+          <div>
+            <h3 class="agenda-title">The Transformer architecture as the backbone of modern LLMs</h3>
+            <p class="agenda-speaker"><strong><a href="https://www.linkedin.com/in/lazarzivanovic/" target="_blank" rel="noopener">Lazar Živanović</a> <span class="agenda-org">&middot; mndlabs</span></strong>PhD student in Software Engineering and Artificial Intelligence, Faculty of Organizational Sciences</p>
+          </div>
+          <ul class="agenda-papers">
+            <li><a href="https://arxiv.org/pdf/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a><span>Vaswani et al., 2017</span></li>
+            <li><a href="https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf" target="_blank" rel="noopener">A Neural Probabilistic Language Model</a><span>Bengio et al., 2003</span></li>
+          </ul>
+        </li>
+        <li class="agenda-item reveal">
+          <span class="agenda-num">02</span>
+          <div>
+            <h3 class="agenda-title">Optimizing LLM serving with the vLLM architecture</h3>
+            <p class="agenda-speaker"><strong><a href="https://www.linkedin.com/in/jovanzivanovic/" target="_blank" rel="noopener">Jovan Živanović</a> <span class="agenda-org">&middot; Tenstorrent</span></strong>Software Engineering student, School of Electrical Engineering, University of Belgrade</p>
+          </div>
+          <ul class="agenda-papers">
+            <li><a href="https://arxiv.org/pdf/2309.06180" target="_blank" rel="noopener">Efficient Memory Management for Large Language Model Serving with PagedAttention</a><span>Kwon et al., 2023</span></li>
+          </ul>
+        </li>
+        <li class="agenda-item reveal">
+          <span class="agenda-num">03</span>
+          <div>
+            <h3 class="agenda-title">Ontologies in information systems</h3>
+            <p class="agenda-speaker"><strong><a href="https://www.linkedin.com/in/ilija-d-7352a3303/" target="_blank" rel="noopener">Ilija Doknić</a> <span class="agenda-org">&middot; Yettel</span></strong>PhD student in Information Systems and Technologies, Faculty of Organizational Sciences</p>
+          </div>
+          <ul class="agenda-papers">
+            <li>A synthesis of several papers, to be announced.</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="pc-format">
+    <div class="section-label" data-index="03">Format</div>
+    <div class="format-grid">
+      <div class="format-item reveal">
+        <div class="format-num">01</div>
+        <h3 class="format-title">Pick</h3>
+        <p class="format-desc">A few papers per session, announced ahead of time so anyone interested has a chance to read them before we meet.</p>
+      </div>
+      <div class="format-item reveal">
+        <div class="format-num">02</div>
+        <h3 class="format-title">Present</h3>
+        <p class="format-desc">Each topic is presented by one person in a talk of about 20 minutes: the problem, the key idea, the method, and what the results do and don't show.</p>
+      </div>
+      <div class="format-item reveal">
+        <div class="format-num">03</div>
+        <h3 class="format-title">Discuss</h3>
+        <p class="format-desc">Open discussion. Disagreements welcome.</p>
+      </div>
+    </div>
+    <div class="templates reveal">
+      <p class="templates-text">Presenting? Start from our slide template (in Serbian). Two versions, same layouts: title, section, content, two columns, figure, key idea and closing. Opens in PowerPoint and Keynote. Install the free fonts <a href="https://fonts.google.com/specimen/Fraunces" target="_blank" rel="noopener">Fraunces</a> and <a href="https://fonts.google.com/specimen/DM+Mono" target="_blank" rel="noopener">DM Mono</a> first so the slides look as intended.</p>
+      <div class="templates-links">
+        <a href="assets/paperclub-template-light.pptx" download>Light template</a>
+        <a href="assets/paperclub-template-dark.pptx" download>Dark template</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="pc-join">
+    <div class="section-label" data-index="04">Join</div>
+    <h2 class="join-heading reveal">Pull up<br><em>a chair.</em></h2>
+    <div class="join-row reveal">
+      <p class="join-body">
+        Want to join a session, suggest a paper, or lead a discussion? Drop us a line and we'll send you the details for the next meeting.
+      </p>
+      <a href="mailto:contact@mndlabs.io?subject=Paper%20club" class="join-link">contact@mndlabs.io</a>
+    </div>
+  </section>
+
+  <footer>
+    <span class="footer-left">&copy; 2026 mndlabs. All rights reserved</span>
+    <div class="footer-right">
+      <a href="index.html">Home</a>
+      <a href="https://lazarzivanovicc.github.io/blog.html" target="_blank" rel="noopener">Writing</a>
+      <a href="https://medium.com/@lazar.zivanovic11" target="_blank" rel="noopener">Medium</a>
+    </div>
+  </footer>
+
+  <script>
+    // Next session countdown
+    (function () {
+      const el    = document.getElementById('countdown');
+      const start = new Date(el.dataset.start).getTime();
+      const end   = start + 2 * 60 * 60 * 1000;
+      const cells = {};
+      el.querySelectorAll('[data-unit]').forEach(n => cells[n.dataset.unit] = n);
+      const pad = n => String(n).padStart(2, '0');
+
+      function tick() {
+        const now  = Date.now();
+        const diff = start - now;
+        if (diff <= 0) {
+          el.innerHTML = now < end
+            ? '<div class="countdown-status">Happening <em>now.</em></div>'
+            : '<div class="countdown-status">That\'s a wrap. <em>See you next time.</em></div>';
+          clearInterval(timer);
+          return;
+        }
+        const s = Math.floor(diff / 1000);
+        cells.days.textContent    = pad(Math.floor(s / 86400));
+        cells.hours.textContent   = pad(Math.floor(s / 3600) % 24);
+        cells.minutes.textContent = pad(Math.floor(s / 60) % 60);
+        cells.seconds.textContent = pad(s % 60);
+      }
+
+      const timer = setInterval(tick, 1000);
+      tick();
+    })();
+
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+    });
+
+    document.querySelectorAll('a, .format-item, .pc-poster').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
