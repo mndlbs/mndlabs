@@ -487,6 +487,39 @@
     }
 
     /* Format */
+    /* Past sessions */
+    #pc-past {
+      padding: 100px 48px;
+    }
+
+    .past-session + .past-session {
+      margin-top: 80px;
+    }
+
+    .past-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 24px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .past-date {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(24px, 3vw, 40px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .past-meta {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
     #pc-format {
       padding: 100px 48px;
     }
@@ -698,7 +731,8 @@
       nav { padding: 24px; }
       .nav-links { gap: 24px; }
       .nav-right { gap: 24px; }
-      .nav-links li:nth-child(2) { display: none; }
+      .nav-links li:nth-child(2),
+      .nav-links li:nth-child(3) { display: none; }
 
       #pc-hero {
         grid-template-columns: 1fr;
@@ -718,6 +752,9 @@
       .agenda { margin-top: 72px; }
       .agenda-item { grid-template-columns: 1fr; gap: 12px 0; }
       .agenda-title { font-size: 22px; }
+
+      #pc-past { padding: 80px 24px; }
+      .past-session + .past-session { margin-top: 64px; }
 
       #pc-format { padding: 80px 24px; }
       .format-grid { grid-template-columns: 1fr; }
@@ -760,6 +797,7 @@
     <div class="nav-right">
       <ul class="nav-links">
         <li><a href="#pc-next">Sledeći susret</a></li>
+        <li><a href="#pc-past">Prethodni susreti</a></li>
         <li><a href="#pc-format">Format</a></li>
         <li><a href="#pc-join">Pridruži se</a></li>
       </ul>
@@ -811,7 +849,7 @@
 
   <section id="pc-next">
     <div class="section-label" data-index="02">Sledeći susret</div>
-    <h2 class="next-date reveal">Sreda, 14. oktobar u 18:00</h2>
+    <h2 class="next-date reveal">Utorak, 3. novembar u 17:30</h2>
     <div class="next-grid">
       <div>
         <ul class="next-details reveal">
@@ -823,11 +861,11 @@
           </li>
           <li>
             <span class="next-key">Kada</span>
-            <span>Sreda, 14. oktobar 2026, 18:00 (po beogradskom vremenu)</span>
+            <span>Utorak, 3. novembar 2026, 17:30 (po beogradskom vremenu)</span>
           </li>
         </ul>
       </div>
-      <div class="countdown reveal" id="countdown" data-start="2026-10-14T18:00:00+02:00">
+      <div class="countdown reveal" id="countdown" data-start="2026-11-03T17:30:00+01:00">
         <div class="countdown-cell"><span class="countdown-num" data-unit="days">00</span><span class="countdown-label">Dana</span></div>
         <div class="countdown-cell"><span class="countdown-num" data-unit="hours">00</span><span class="countdown-label">Sati</span></div>
         <div class="countdown-cell"><span class="countdown-num" data-unit="minutes">00</span><span class="countdown-label">Minuta</span></div>
@@ -836,6 +874,30 @@
     </div>
     <div class="agenda">
       <div class="agenda-head">Program</div>
+      <ol class="agenda-list">
+        <li class="agenda-item reveal">
+          <span class="agenda-num">01</span>
+          <div>
+            <h3 class="agenda-title">Ontologije u informacionim sistemima</h3>
+            <p class="agenda-speaker"><strong><a href="https://www.linkedin.com/in/ilija-d-7352a3303/" target="_blank" rel="noopener">Ilija Doknić</a> <span class="agenda-org">&middot; Yettel</span></strong>Doktorand, informacioni sistemi i tehnologije, Fakultet organizacionih nauka</p>
+          </div>
+          <ul class="agenda-papers">
+            <li><a href="https://doi.org/10.1145/3591366.3591376" target="_blank" rel="noopener">The Semantic Web</a><span>Berners-Lee, Hendler, Lassila, 2023</span></li>
+            <li><a href="https://doi.org/10.1006/knac.1993.1008" target="_blank" rel="noopener">A Translation Approach to Portable Ontology Specifications</a><span>Gruber, 1993</span></li>
+            <li><a href="https://doi.org/10.1016/j.ijinfomgt.2025.102901" target="_blank" rel="noopener">Designing Ontology-Based Search Systems for Research Articles</a><span>Huettemann i dr., 2025</span></li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="pc-past">
+    <div class="section-label" data-index="03">Prethodni susreti</div>
+    <div class="past-session">
+      <div class="past-head reveal">
+        <h2 class="past-date">Sreda, 14. oktobar 2026</h2>
+        <span class="past-meta">Susret 01 &middot; Naučno-tehnološki park Beograd</span>
+      </div>
       <ol class="agenda-list">
         <li class="agenda-item reveal">
           <span class="agenda-num">01</span>
@@ -858,24 +920,12 @@
             <li><a href="https://arxiv.org/pdf/2309.06180" target="_blank" rel="noopener">Efficient Memory Management for Large Language Model Serving with PagedAttention</a><span>Kwon i dr., 2023</span></li>
           </ul>
         </li>
-        <li class="agenda-item reveal">
-          <span class="agenda-num">03</span>
-          <div>
-            <h3 class="agenda-title">Ontologije u informacionim sistemima</h3>
-            <p class="agenda-speaker"><strong><a href="https://www.linkedin.com/in/ilija-d-7352a3303/" target="_blank" rel="noopener">Ilija Doknić</a> <span class="agenda-org">&middot; Yettel</span></strong>Doktorand, informacioni sistemi i tehnologije, Fakultet organizacionih nauka</p>
-          </div>
-          <ul class="agenda-papers">
-            <li><a href="https://doi.org/10.1145/3591366.3591376" target="_blank" rel="noopener">The Semantic Web</a><span>Berners-Lee, Hendler, Lassila, 2023</span></li>
-            <li><a href="https://doi.org/10.1006/knac.1993.1008" target="_blank" rel="noopener">A Translation Approach to Portable Ontology Specifications</a><span>Gruber, 1993</span></li>
-            <li><a href="https://doi.org/10.1016/j.ijinfomgt.2025.102901" target="_blank" rel="noopener">Designing Ontology-Based Search Systems for Research Articles</a><span>Huettemann i dr., 2025</span></li>
-          </ul>
-        </li>
       </ol>
     </div>
   </section>
 
   <section id="pc-format">
-    <div class="section-label" data-index="03">Format</div>
+    <div class="section-label" data-index="04">Format</div>
     <div class="format-grid">
       <div class="format-item reveal">
         <div class="format-num">01</div>
@@ -903,7 +953,7 @@
   </section>
 
   <section id="pc-join">
-    <div class="section-label" data-index="04">Pridruži se</div>
+    <div class="section-label" data-index="05">Pridruži se</div>
     <h2 class="join-heading reveal">Privuci<br><em>stolicu.</em></h2>
     <div class="join-row reveal">
       <p class="join-body">
