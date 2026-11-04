@@ -847,7 +847,7 @@
     </div>
   </section>
 
-  <section id="pc-next">
+  <section id="pc-next" data-venue="Naučno-tehnološki park Beograd">
     <div class="section-label" data-index="02">Sledeći susret</div>
     <h2 class="next-date reveal">Utorak, 3. novembar u 17:30</h2>
     <div class="next-grid">
@@ -893,7 +893,27 @@
 
   <section id="pc-past">
     <div class="section-label" data-index="03">Prethodni susreti</div>
-    <div class="past-session">
+    <div class="past-session" data-start="2026-11-03T17:30:00+01:00">
+      <div class="past-head reveal">
+        <h2 class="past-date">Utorak, 3. novembar 2026</h2>
+        <span class="past-meta">Susret 02 &middot; Naučno-tehnološki park Beograd</span>
+      </div>
+      <ol class="agenda-list">
+        <li class="agenda-item reveal">
+          <span class="agenda-num">01</span>
+          <div>
+            <h3 class="agenda-title">Ontologije u informacionim sistemima</h3>
+            <p class="agenda-speaker"><strong><a href="https://www.linkedin.com/in/ilija-d-7352a3303/" target="_blank" rel="noopener">Ilija Doknić</a> <span class="agenda-org">&middot; Yettel</span></strong>Doktorand, informacioni sistemi i tehnologije, Fakultet organizacionih nauka</p>
+          </div>
+          <ul class="agenda-papers">
+            <li><a href="https://doi.org/10.1145/3591366.3591376" target="_blank" rel="noopener">The Semantic Web</a><span>Berners-Lee, Hendler, Lassila, 2023</span></li>
+            <li><a href="https://doi.org/10.1006/knac.1993.1008" target="_blank" rel="noopener">A Translation Approach to Portable Ontology Specifications</a><span>Gruber, 1993</span></li>
+            <li><a href="https://doi.org/10.1016/j.ijinfomgt.2025.102901" target="_blank" rel="noopener">Designing Ontology-Based Search Systems for Research Articles</a><span>Huettemann i dr., 2025</span></li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+    <div class="past-session" data-start="2026-10-14T17:30:00+02:00">
       <div class="past-head reveal">
         <h2 class="past-date">Sreda, 14. oktobar 2026</h2>
         <span class="past-meta">Susret 01 &middot; Naučno-tehnološki park Beograd</span>
@@ -973,23 +993,46 @@
   </footer>
 
   <script>
-    // Next session countdown
+    // Next session countdown; once the session starts it moves to Prethodni susreti
     (function () {
+      const next  = document.getElementById('pc-next');
       const el    = document.getElementById('countdown');
       const start = new Date(el.dataset.start).getTime();
-      const end   = start + 2 * 60 * 60 * 1000;
       const cells = {};
       el.querySelectorAll('[data-unit]').forEach(n => cells[n.dataset.unit] = n);
       const pad = n => String(n).padStart(2, '0');
 
+      const DAYS   = ['Nedelja', 'Ponedeljak', 'Utorak', 'Sreda', 'Četvrtak', 'Petak', 'Subota'];
+      const MONTHS = ['januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar'];
+      const formatDate = d => DAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+
+      function archive() {
+        const past = document.getElementById('pc-past');
+        const key  = el.dataset.start;
+        if (!past.querySelector('.past-session[data-start="' + key + '"]')) {
+          const count   = past.querySelectorAll('.past-session').length;
+          const session = document.createElement('div');
+          session.className = 'past-session';
+          session.dataset.start = key;
+          session.innerHTML =
+            '<div class="past-head reveal visible">' +
+              '<h2 class="past-date">' + formatDate(new Date(start)) + '</h2>' +
+              '<span class="past-meta">Susret ' + pad(count + 1) + ' &middot; ' + next.dataset.venue + '</span>' +
+            '</div>';
+          const agenda = next.querySelector('.agenda-list').cloneNode(true);
+          agenda.querySelectorAll('.reveal').forEach(n => n.classList.add('visible'));
+          session.appendChild(agenda);
+          past.querySelector('.section-label').after(session);
+        }
+        next.querySelector('.next-date').innerHTML = 'Sledeći susret <em>uskoro objavljujemo.</em>';
+        next.querySelectorAll('.next-grid, .agenda').forEach(n => n.remove());
+      }
+
       function tick() {
-        const now  = Date.now();
-        const diff = start - now;
+        const diff = start - Date.now();
         if (diff <= 0) {
-          el.innerHTML = now < end
-            ? '<div class="countdown-status">Upravo <em>u toku.</em></div>'
-            : '<div class="countdown-status">To je to za danas. <em>Vidimo se sledeći put.</em></div>';
           clearInterval(timer);
+          archive();
           return;
         }
         const s = Math.floor(diff / 1000);
